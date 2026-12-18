@@ -4,17 +4,8 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { usePrototype } from "./store";
 import { serializeState, MAX_IMPORT_BYTES } from "./storage";
 import { PageTitle } from "./shell";
-
-export function downloadText(name: string, text: string, type = "application/json") {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+import { downloadText } from "./downloads";
+import { SupportPanel } from "./support";
 export function SettingsPage() {
   const { state, reset, importState, original } = usePrototype();
   const [pending, setPending] = useState<"reset" | "import" | null>(null);
@@ -100,6 +91,7 @@ export function SettingsPage() {
           przygotowany scenariusz; nie oceniają kompetencji. Używaj przykładowych danych i CV.
         </p>
       </section>
+      <SupportPanel />
       <ConfirmDialog
         open={pending !== null}
         onOpenChange={(v) => {
@@ -131,6 +123,11 @@ export function PrivacyPage() {
         <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
           witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.
+        </p>
+        <p>
+          Lokalna diagnostyka przechowuje do 20 kodów zdarzeń z czasem wystąpienia, bez treści
+          formularzy. Możesz ją pobrać lub wyczyścić na stronie pomocy. Nie wysyłamy jej
+          automatycznie.
         </p>
       </div>
     </section>

@@ -1,17 +1,24 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ApplicationRecord } from "./application-record";
+import { matchesMarekProject } from "./data/marek-project";
+import { ProjectReading } from "./project-reading";
 import { nextStages, stageLabels, type Application } from "./model";
 import { usePrototype } from "./store";
 
 export function RecruitingApplication({ application }: { application: Application }) {
   const { state, run } = usePrototype();
+  const [params] = useSearchParams();
   const [note, setNote] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const statusRef = useRef<HTMLSpanElement>(null);
   const pendingFocus = useRef(false);
   const company = state.companies.find((item) => item.id === application.companyId);
+  const job = state.jobs.find((item) => item.id === application.jobId);
+  const showProject =
+    job && matchesMarekProject(application, job) && params.get("widok") !== "zgloszenie";
   const availableStages = nextStages[application.stage];
 
   useLayoutEffect(() => {
@@ -27,6 +34,8 @@ export function RecruitingApplication({ application }: { application: Applicatio
         application={application}
         companyName={company?.name ?? ""}
         audience="employer"
+        offerSlug={job?.publicationStatus === "published" ? job.slug : undefined}
+        project={showProject && <ProjectReading application={application} />}
         history={application.events}
         statusRef={statusRef}
         footer={

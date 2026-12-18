@@ -1,6 +1,7 @@
 import { z } from "zod";
 import marketplace from "./data/marketplace.json" with { type: "json" };
 import people from "./data/people.json" with { type: "json" };
+import { marekProject } from "./data/marek-project";
 import type { JobWithCompany } from "@/features/jobs/types";
 
 const id = z
@@ -225,22 +226,21 @@ export function initialState(): State {
     saved: [],
     drafts: [],
   });
-  const bob = state.people.find((x) => x.id === "candidate-marek")!;
-  const job = state.jobs[0];
+  const marek = state.people.find((x) => x.id === marekProject.candidateId)!;
+  const job = state.jobs.find((x) => x.id === marekProject.jobId)!;
   state.applications.push({
-    id: "application-example",
-    candidateId: bob.id,
+    id: marekProject.applicationId,
+    candidateId: marek.id,
     jobId: job.id,
     companyId: job.companyId,
     jobTitle: job.title,
-    candidateName: bob.name,
-    cv: bob.cv,
-    answer:
-      "Pracowałem nad automatyzacją obsługi zgłoszeń. Poprowadziłem badania z użytkownikami i wdrożenie, które skróciło czas odpowiedzi o 25%. Chętnie opowiem o decyzjach i ograniczeniach tego projektu.",
+    candidateName: marek.name,
+    cv: marek.cv,
+    answer: marekProject.answer,
     sourceNotes: "",
     generatedAnswer: "",
-    score: bob.exampleScore,
-    summary: bob.exampleSummary,
+    score: marek.exampleScore,
+    summary: marek.exampleSummary,
     stage: "submitted",
     events: [{ stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "" }],
   });

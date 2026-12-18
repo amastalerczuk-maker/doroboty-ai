@@ -34,3 +34,7 @@ Run npm run build. Serve dist/ through any static HTTP host. No provider account
 ## Verification
 
 Run ./scripts/verify or npm run check. Browser tests require provisioned Playwright Chromium; a missing test browser does not prevent npm run dev. Do not let an agent install system dependencies automatically.
+
+## Report a problem
+
+Use “Zgłoś problem” in the footer, workspace navigation or settings. Send reproduction steps, expected behavior and browser details to the person who invited you, through the same contact channel. The optional diagnostic JSON contains only event codes and timestamps, not the scenario. Do not send CVs or full scenario exports as bug reports. A rendering failure offers the last persisted save and refresh without resetting data. See [release and recovery](RELEASE.md) for the operator procedure.

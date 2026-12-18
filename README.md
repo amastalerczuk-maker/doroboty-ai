@@ -39,3 +39,13 @@ npm run preview
 The static output is dist/. Browser checks require an already provisioned Playwright Chromium; starting the app never installs it. See [participant guide](docs/PARTICIPANT_GUIDE.md), [architecture](docs/architecture.md), [current features](FEATURES.md) and [case protocol](docs/case/CASE_PROTOCOL.md).
 
 To distribute a baseline participant package, run npm run package:participant -- /absolute/output/directory. This excludes Git history and instructor source material. Never distribute this repository’s history as a stage-safe packet.
+
+## Local release preparation
+
+See [release and recovery guide](docs/RELEASE.md) for a versioned static artifact, local smoke/rollback checks, support ownership and privacy-safe diagnostics. `npm run package:release -- /absolute/new/output-directory` builds and verifies the handoff; only its `site/` contents are candidates for eventual hosting. No deployment is configured by these commands.
+
+## Netlify preparation
+
+`netlify.toml` configures Node.js 24, `npm run build` and the `dist` publish directory. No environment variables or backend services are required. Hash routes work without a rewrite rule. Local project linking is stored in the ignored `.netlify/` directory; it is not included in Git or participant packages.
+
+The current checkout is linked to [doroboty-ai-pilot-zceb](https://app.netlify.com/projects/doroboty-ai-pilot-zceb). Netlify is connected to `amastalerczuk-maker/doroboty-ai` on GitHub: pushes to `main` build and publish automatically, and pull requests get previews. The first production build succeeded. The [hosted application](https://doroboty-ai-pilot-zceb.netlify.app) and previews are public and require no Netlify login or password. Uncommitted local changes are not deployed by this connection. See [Deploy Pilot evidence](docs/tasks/deploy-pilot.md) for the deployed commit and verification limits.

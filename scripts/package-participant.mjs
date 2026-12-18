@@ -45,10 +45,12 @@ const entries = [
   "scripts/verify",
   "scripts/package-participant.mjs",
   "scripts/verify-participant.mjs",
+  "scripts/package-release.mjs",
   "docs/architecture.md",
   "docs/design-system",
   "docs/PARTICIPANT_GUIDE.md",
   "docs/SECURITY.md",
+  "docs/RELEASE.md",
   "docs/case",
 ];
 fs.mkdirSync(target, { recursive: true });

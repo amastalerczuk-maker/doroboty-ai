@@ -522,21 +522,21 @@ export function CompanyPage() {
             {company.description}
           </p>
         </div>
-        <dl className="h-fit rounded-xl bg-muted/35 p-6 text-sm">
-          <div className="flex gap-2">
-            <MapPin className="size-5" />
-            <div>
-              <dt className="font-medium">Lokalizacja</dt>
-              <dd className="mt-1 text-muted-foreground">{company.location}</dd>
+        <div className="h-fit rounded-xl bg-muted/35 p-6 text-sm">
+          <dl>
+            <div className="grid grid-cols-[20px_1fr] gap-x-2">
+              <dt className="col-span-2 flex gap-2 font-medium">
+                <MapPin className="size-5" aria-hidden="true" /> Lokalizacja
+              </dt>
+              <dd className="col-start-2 mt-1 text-muted-foreground">{company.location}</dd>
             </div>
-          </div>
-          <div className="mt-5 flex gap-2">
-            <Users className="size-5" />
-            <div>
-              <dt className="font-medium">Wielkość</dt>
-              <dd className="mt-1 text-muted-foreground">{company.sizeLabel}</dd>
+            <div className="mt-5 grid grid-cols-[20px_1fr] gap-x-2">
+              <dt className="col-span-2 flex gap-2 font-medium">
+                <Users className="size-5" aria-hidden="true" /> Wielkość
+              </dt>
+              <dd className="col-start-2 mt-1 text-muted-foreground">{company.sizeLabel}</dd>
             </div>
-          </div>
+          </dl>
           {/^https?:\/\//i.test(company.websiteUrl) && (
             <a
               className="mt-6 inline-flex items-center gap-2 font-medium text-[var(--gui-link)] hover:underline"
@@ -547,7 +547,7 @@ export function CompanyPage() {
               Strona firmy <ArrowUpRight className="size-4" />
             </a>
           )}
-        </dl>
+        </div>
       </div>
       <section className="py-12">
         <h2 className="text-2xl font-semibold">Otwarte role</h2>

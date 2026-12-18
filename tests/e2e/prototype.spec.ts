@@ -3,6 +3,15 @@ import AxeBuilder from "@axe-core/playwright";
 import { initialState } from "../../src/features/prototype/model";
 import { STORAGE_KEY } from "../../src/features/prototype/storage";
 import { readFile } from "node:fs/promises";
+
+// Full Chrome loads its bundled PDF viewer inside the local CV iframe.
+function isBundledPdfResource(url: string) {
+  return (
+    url.startsWith("chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/") ||
+    url.startsWith("chrome://resources/")
+  );
+}
+
 async function choose(page: Page, name: string) {
   await page.goto("/#/auth/sign-in");
   await page.getByRole("button", { name: `Wejdź jako ${name}`, exact: true }).click();
@@ -28,7 +37,10 @@ for (const [name, filename] of [
   }) => {
     const external: string[] = [];
     page.on("request", (request) => {
-      if (!request.url().startsWith("http://127.0.0.1:3106")) external.push(request.url());
+      const url = request.url();
+      if (new URL(url).origin !== "http://127.0.0.1:3106" && !isBundledPdfResource(url)) {
+        external.push(url);
+      }
     });
     await choose(page, name);
     await page.goto("/#/app/profil");
@@ -299,6 +311,18 @@ test("core screens have no serious accessibility violations", async ({ page }) =
   expect(results.violations).toEqual([]);
   await choose(page, "Anna Kowalska");
   await page.goto("/#/app/profil");
+  results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(results.violations).toEqual([]);
+  for (const route of ["/#/pomoc", "/#/app/settings"]) {
+    await page.goto(route);
+    results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    expect(results.violations).toEqual([]);
+  }
+  await page.getByRole("button", { name: "Resetuj scenariusz", exact: true }).hover();
+  results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(results.violations).toEqual([]);
+  await page.getByRole("button", { name: "Resetuj scenariusz", exact: true }).click();
+  await page.getByRole("button", { name: "Resetuj", exact: true }).hover();
   results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(results.violations).toEqual([]);
 });
@@ -744,6 +768,58 @@ test("process sheet keeps notes across keyboard tabs and saves stage history wit
   await expect(page.getByText(text, { exact: true })).toHaveCount(0);
 });
 
+test("recruiter can trace project claims to submitted sources and compare the ordinary record", async ({
+  page,
+}) => {
+  const record = initialState().applications[0];
+  const path = "/#/app/kandydaci/application-example";
+  await page.goto(`${path}?widok=zgloszenie`);
+  await page.getByRole("button", { name: "Wejdź jako Karolina Wiśniewska" }).click();
+  await expect(page.getByRole("tabpanel", { name: "Odpowiedź" })).toContainText(record.answer);
+  const projectTab = page.getByRole("tab", { name: "Projekt", exact: true });
+  await expect(projectTab).toHaveCount(0);
+  await expect(page.getByRole("link", { name: record.jobTitle })).toHaveAttribute(
+    "href",
+    /\/oferty\/ai-product-manager$/,
+  );
+  await page
+    .getByRole("navigation", { name: "Panel użytkownika" })
+    .getByRole("link", { name: "Kandydaci" })
+    .click();
+  await page.getByRole("link", { name: record.candidateName }).click();
+  await projectTab.click();
+  const panel = page.getByRole("tabpanel", { name: "Projekt" });
+  const note = page.getByLabel("Notatka rekrutacyjna (widoczna pracodawcy)");
+  await expect(panel).toContainText("Rezultat według kandydata");
+  await expect(panel).toContainText("25%");
+  await panel.getByText("Przeczytaj odpowiedź kandydata", { exact: true }).press("Enter");
+  await expect(panel.getByRole("blockquote").filter({ hasText: record.answer })).toBeVisible();
+  await panel.getByText("Sprawdź treść przesłanego CV", { exact: true }).click();
+  await expect(panel.getByRole("blockquote").filter({ hasText: record.cv })).toBeVisible();
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await panel.evaluate((element) =>
+        [element, ...element.querySelectorAll("*")].every((child) => {
+          const box = child.getBoundingClientRect();
+          return !box.width || (box.left >= -1 && box.right <= innerWidth + 1);
+        }),
+      ),
+    ).toBe(true);
+  }
+  await panel.getByText("Sprawdź treść przesłanego CV", { exact: true }).press("Space");
+  await expect(panel.getByRole("blockquote").filter({ hasText: record.cv })).toBeHidden();
+  const a11y = await new AxeBuilder({ page }).include(".record-sheet").analyze();
+  expect(a11y.violations).toEqual([]);
+  await note.fill("Jak wybrano okres porównania?");
+  await page.getByRole("tab", { name: "Odpowiedź", exact: true }).click();
+  await expect(note).toHaveValue("Jak wybrano okres porównania?");
+  await choose(page, "Marek Nowak");
+  await page.goto("/#/app/aplikacje/application-example");
+  await expect(page.getByRole("tab", { name: "Odpowiedź", exact: true })).toBeVisible();
+  await expect(projectTab).toHaveCount(0);
+});
+
 test("process sheet renders custom snapshots and long content on narrow screens", async ({
   page,
 }) => {
@@ -765,6 +841,7 @@ test("process sheet renders custom snapshots and long content on narrow screens"
   await choose(page, "Karolina Wiśniewska");
   await page.goto("/#/app/kandydaci/application-example");
   await expect(page.getByText("Zapisana treść CV", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Projekt", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Pobierz CV (PDF)", exact: true })).toHaveCount(0);
   await page.getByRole("tab", { name: "CV", exact: true }).click();
   await expect(page.getByText("Zapisana treść CV", { exact: true })).toBeVisible();
@@ -994,4 +1071,99 @@ test("candidate snapshot supports custom CV and long content at desktop and mobi
   await expect(page.getByRole("tabpanel", { name: "Odpowiedź", exact: true })).toContainText(
     record.answer,
   );
+});
+
+for (const slug of ["brightlabs", "northstar-health", "plain-sight"]) {
+  test(`company ${slug} has valid accessible facts at desktop and mobile widths`, async ({
+    page,
+  }) => {
+    await page.goto(`/#/firmy/${slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Nie znaleziono strony");
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    expect(results.violations).toEqual([]);
+    await expect(page.locator("dl > div > dt")).toHaveCount(2);
+    await expect(page.locator("dl a")).toHaveCount(0);
+    await page.setViewportSize({ width: 320, height: 740 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    const report = page.getByRole("link", { name: "Zgłoś problem", exact: true });
+    await report.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: "Pomoc i zgłaszanie problemów" })).toBeVisible();
+  });
+}
+
+test("support exports only bounded diagnostic codes and leaves the scenario untouched", async ({
+  page,
+}) => {
+  await choose(page, "Anna Kowalska");
+  const before = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+  await page.evaluate(() => {
+    window.dispatchEvent(
+      new ErrorEvent("error", {
+        message: "PRIVATE_CV_MUST_NOT_BE_EXPORTED",
+        filename: "https://private.invalid/?candidate=secret",
+        error: new Error("PRIVATE_CV_MUST_NOT_BE_EXPORTED"),
+      }),
+    );
+  });
+  await page.goto("/#/app/settings");
+  await expect(page.getByRole("heading", { name: "Zgłoś problem", exact: true })).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Pobierz diagnostykę", exact: true }).click();
+  const downloaded = await downloadPromise;
+  const bytes = await readFile((await downloaded.path())!, "utf8");
+  const diagnostic = JSON.parse(bytes);
+  expect(
+    diagnostic.events.some((event: { code: string }) => event.code === "unhandled-error"),
+  ).toBe(true);
+  expect(bytes).not.toMatch(/PRIVATE_CV|private.invalid|candidate|Anna/);
+  for (const event of diagnostic.events) expect(Object.keys(event).sort()).toEqual(["at", "code"]);
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(before);
+  await page.getByRole("button", { name: "Wyczyść diagnostykę", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Wyczyszczono lokalną diagnostykę");
+  expect(await page.evaluate(() => localStorage.getItem("doroboty.diagnostics.v1"))).toBe(null);
+  await page.setViewportSize({ width: 320, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("render failure offers recovery without deleting or exposing the saved scenario", async ({
+  page,
+}) => {
+  await application(page);
+  const before = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+  await page.evaluate(() => {
+    Object.defineProperty(Intl, "NumberFormat", {
+      configurable: true,
+      value: function () {
+        throw new Error("PRIVATE_CV_IN_RENDER_ERROR");
+      },
+    });
+  });
+  // Hash navigation keeps the injected browser failure for this render only.
+  await page.evaluate(() => {
+    location.hash = "/oferty";
+  });
+  await expect(
+    page.getByRole("heading", { name: "Nie udało się wyświetlić prototypu" }),
+  ).toBeVisible();
+  expect(await page.locator("main").evaluate((node) => node === document.activeElement)).toBe(true);
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(before);
+  const recoveryPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Pobierz ostatni zapis", exact: true }).click();
+  expect(await readFile((await (await recoveryPromise).path())!, "utf8")).toBe(before);
+  const diagnosticPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Pobierz diagnostykę", exact: true }).click();
+  const diagnostic = await readFile((await (await diagnosticPromise).path())!, "utf8");
+  expect(diagnostic).toContain("render-error");
+  expect(diagnostic).not.toContain("PRIVATE_CV");
+  await page.setViewportSize({ width: 320, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: "artifacts/launch-inspector/recovery-mobile.png", fullPage: true });
+  await page.getByRole("button", { name: "Odśwież stronę", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(
+    "Nie udało się wyświetlić prototypu",
+  );
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(before);
 });

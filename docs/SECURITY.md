@@ -5,3 +5,5 @@ This static frontend has no trusted server or real authentication. Role-specific
 No API keys, credentials, real CVs or private material belong in frontend source, JSON, localStorage or exports. Exports include private-in-the-UI source/recruiter notes.
 
 Render imported text through React text nodes, validate imports with shared Zod schemas, reject unsupported versions, duplicate IDs, broken references and oversized files. Never overwrite an unreadable save automatically.
+
+Local diagnostics keep at most twenty allowlisted codes and timestamps in a separate browser-storage key; they omit error messages, stack traces, URLs and scenario content. Export/clear is explicit through the help page or settings. No telemetry is sent. The crash screen can download the last persisted scenario separately for private recovery; never attach that file to an ordinary bug report.

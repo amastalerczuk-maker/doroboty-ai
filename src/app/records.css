@@ -55,6 +55,56 @@
   font-size: 16px;
   line-height: 1.75;
 }
+.record-meta a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.project-reading {
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+}
+.project-requirement {
+  padding: 14px 18px;
+  border-radius: var(--gui-radius-s);
+  background: var(--gui-surface-muted);
+}
+.project-requirement strong,
+.project-questions dt {
+  font: 600 14px/1.5 var(--gui-font-ui);
+}
+.project-reading section {
+  margin-top: 24px;
+}
+.project-reading section + section {
+  border-top: 1px solid var(--gui-neutral-4);
+  padding-top: 24px;
+}
+.project-reading h4 {
+  margin: 0 0 8px;
+  font: 400 22px/1.25 var(--gui-font-editorial);
+}
+.project-reading .project-source {
+  margin-top: 6px;
+}
+.project-source + .project-source {
+  border-top: 1px solid var(--gui-neutral-4);
+}
+.project-source blockquote {
+  margin: 0 0 14px;
+  border-left: 2px solid var(--gui-text);
+  padding-left: 14px;
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.project-questions dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.project-questions dd + dt {
+  margin-top: 14px;
+}
 .record-section {
   padding: 24px 0;
   border-top: 1px solid #d8d5d1;

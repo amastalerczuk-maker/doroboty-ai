@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from "react";
+import { Link } from "react-router";
 import { BackLink } from "@/components/back-link";
 import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
@@ -19,6 +20,8 @@ export function ApplicationRecord({
   audience,
   history,
   statusRef,
+  project,
+  offerSlug,
   children,
   footer,
 }: {
@@ -30,6 +33,8 @@ export function ApplicationRecord({
   audience: "candidate" | "employer";
   history: RecordEvent[];
   statusRef?: Ref<HTMLSpanElement>;
+  project?: ReactNode;
+  offerSlug?: string;
   children?: ReactNode;
   footer?: ReactNode;
 }) {
@@ -50,7 +55,8 @@ export function ApplicationRecord({
         <h1>{title}</h1>
         <div className="record-meta">
           <span>
-            {context} · {companyName}
+            {offerSlug ? <Link to={`/oferty/${offerSlug}`}>{context}</Link> : context} ·{" "}
+            {companyName}
           </span>
           <span className="record-stage" tabIndex={-1} ref={statusRef}>
             {stageLabels[application.stage]}
@@ -93,6 +99,7 @@ export function ApplicationRecord({
                 </>
               ),
             },
+            ...(project ? [{ value: "project", label: "Projekt", content: project }] : []),
           ]}
           footer={footer}
         >

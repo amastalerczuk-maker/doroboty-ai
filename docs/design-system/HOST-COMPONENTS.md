@@ -66,3 +66,7 @@ The application owns success semantics: run the existing submit operation first,
 | [marketplace.css](../../src/app/marketplace.css)     | React/Base UI source adaptations and offer action separation.                 |
 
 Keep common recipe styling separate from route geometry. Existing code remains subject to review; a component's presence in this catalog does not verify every caller or resolve the open company-page audit.
+
+## Destructive action contrast
+
+The host destructive Button retains its existing red error background and uses black text. Its hover mixes the red with white and explicitly keeps black text. This repairs insufficient contrast of ink on the prior red treatment, including settings reset, candidate withdrawal and confirmation-dialog actions. It is a host semantic-error extension, not a change to the immutable reference. Verify resting/hovered controls and dialog descendants with Axe; the default pink actions are unaffected.

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { initialState, transition, type Action, type State } from "./model";
 import { parseState, readState, saveState, type StoragePort } from "./storage";
+import { recordDiagnostic } from "./diagnostics";
 function browserStorage(): StoragePort | null {
   try {
     return window.localStorage;
@@ -25,6 +26,7 @@ function useStore() {
       setIssue("");
       if (replace) setBlocked(false);
     } catch (e) {
+      recordDiagnostic("storage-write-error");
       setIssue((e as Error).message);
     }
   }
@@ -47,6 +49,7 @@ function useStore() {
       commit(next, true);
       return true;
     } catch (e) {
+      recordDiagnostic("import-rejected");
       setError((e as Error).message);
       return false;
     }

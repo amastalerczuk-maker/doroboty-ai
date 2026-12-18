@@ -25,7 +25,11 @@ export function Field({ label, children }: { label: string; children: ReactNode 
     </label>
   );
 }
-export function PersonPicker() {
+export function PersonPicker({
+  resumeRole,
+}: {
+  resumeRole?: "candidate" | "employer" | "operator";
+}) {
   const { state, run } = usePrototype();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -51,6 +55,7 @@ export function PersonPicker() {
               variant="outline"
               onClick={() => {
                 run({ type: "select_person", id: person.id });
+                if (person.role === resumeRole) return;
                 navigate(
                   person.role === "candidate"
                     ? (safeNext ?? "/app")
@@ -77,7 +82,7 @@ export function RequireRole({
 }) {
   const { state } = usePrototype();
   const person = currentPerson(state);
-  if (!person) return <PersonPicker />;
+  if (!person) return <PersonPicker resumeRole={role} />;
   if (role && person.role !== role)
     return (
       <Empty>

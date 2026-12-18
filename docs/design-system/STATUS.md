@@ -23,15 +23,15 @@ Candidate submitted detail now also uses the shared ApplicationRecord compositio
 
 ## Open company-page findings
 
-The Northstar Health audit (`docs/tasks/northstar-company-design-audit.md`) was read-only. The following findings are **open**, not fixed by the later confetti work or this documentation update:
+The Northstar Health audit (`docs/tasks/northstar-company-design-audit.md`) was read-only. The findings below retain their original identities. Launch Inspector repaired NH-01; NH-02–NH-05 remain open and are outside the scoped accessibility repair:
 
-| ID    | Remaining issue                                                                                                 |
-| ----- | --------------------------------------------------------------------------------------------------------------- |
-| NH-01 | Invalid definition-list structure; targeted Axe scan reports serious `definition-list` and `dlitem` violations. |
-| NH-02 | Company information surface lacks the expected white fill and visible ink contour.                              |
-| NH-03 | Header identity fallback lacks a visible contour and uses the older large treatment.                            |
-| NH-04 | Company cards omit save toggles even for an active candidate because the saved state is not supplied.           |
-| NH-05 | Company/profile footer lacks the demonstrative-data context present in C08/C12.                                 |
+| ID    | Remaining issue                                                                                                                                                                                     |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NH-01 | Repaired: location/size use valid dt/dd groups and the website action sits outside dl. Current execution evidence: docs/tasks/launch-inspector-repairs.md and targeted company-route browser tests. |
+| NH-02 | Company information surface lacks the expected white fill and visible ink contour.                                                                                                                  |
+| NH-03 | Header identity fallback lacks a visible contour and uses the older large treatment.                                                                                                                |
+| NH-04 | Company cards omit save toggles even for an active candidate because the saved state is not supplied.                                                                                               |
+| NH-05 | Company/profile footer lacks the demonstrative-data context present in C08/C12.                                                                                                                     |
 
 The full company-page layout is not a canonical v1 screen. Container alignment, contextual BackLink and richer empty-state recovery are documented host recommendations; do not convert them into invented source requirements. The audit does not require the compact source profile's H2 size or illustration on every full company page.
 
@@ -39,4 +39,4 @@ The full company-page layout is not a canonical v1 screen. Container alignment, 
 
 The latest completed implementation gate, including the shared candidate record, ran 27 unit tests and 34 Chromium journeys, plus formatting, source-kit integrity/six kit tests, lint, types, packet and static build. Those counts are dated execution evidence, not a permanent acceptance guarantee or a claim about future changes. The current task records its own execution separately.
 
-A green gate does not close NH-01: the existing general accessibility journeys do not scan that company-page structure. Add targeted company accessibility/save regressions when fixing it. The older audit (`docs/tasks/poster-people-design-system-audit.md`), re-audit (`docs/tasks/poster-people-design-system-reaudit.md`) and subsequent task evidence remain historical records; do not erase them or infer a new closure from a documentation edit. Ignored artifacts support local review but are not the sole portable specification.
+A general green gate alone does not close a company finding. Launch Inspector adds targeted Axe and narrow-screen checks for all three actual company routes to verify NH-01. It does not claim that save controls or visual findings NH-02–NH-05 are repaired. The older audit (`docs/tasks/poster-people-design-system-audit.md`), re-audit (`docs/tasks/poster-people-design-system-reaudit.md`) and subsequent task evidence remain historical records; do not erase them or infer a new closure from a documentation edit. Ignored artifacts support local review but are not the sole portable specification.
